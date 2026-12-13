@@ -22,13 +22,13 @@ const PLANS = [
 ];
 /* Prices in each currency. Change them here AND in currency.sql so the two always match.
    The server decides the real amount, and the payment screen always shows the server's amount. */
-const PRICES = {USD: {weekly: "1.10", monthly: "4.40", yearly: "44.00"}, AUD: {weekly: "1.70", monthly: "6.60", yearly: "66.00"}};
-let PAY_CUR = "USD";
-const sym = c => c == "AUD" ? "A$" : "US$";
-const money = (v, c) => sym(c) + Number(v).toFixed(2);
-const priceOf = p => PRICES[PAY_CUR][p.id];
+const PRICES = {PGK: {weekly: "5", monthly: "20", yearly: "200"}, USD: {weekly: "1.10", monthly: "4.40", yearly: "44.00"}, AUD: {weekly: "1.70", monthly: "6.60", yearly: "66.00"}};   // kina is used now; USD and AUD stay only so old test payments still display
+let PAY_CUR = "PGK";
+const sym = c => c == "AUD" ? "A$" : c == "USD" ? "US$" : "K";
+const money = (v, c) => sym(c) + (c == "PGK" || !c ? (Number(v) % 1 ? Number(v).toFixed(2) : Number(v).toFixed(0)) : Number(v).toFixed(2));
+const priceOf = p => (PRICES[PAY_CUR] || PRICES.PGK)[p.id];
 window.setPayCur = c => { PAY_CUR = c; pn("pm"); };
-const curToggle = fn => `<div style="display:flex;gap:8px;justify-content:center;margin:0 0 14px">${["USD", "AUD"].map(c => `<button class="btn ${PAY_CUR == c ? "" : "o"}" style="padding:6px 16px" onclick="${fn(c)}">${c == "USD" ? "US dollars (US$)" : "Australian dollars (A$)"}</button>`).join("")}</div>`;
+const curToggle = fn => "";   // prices are in kina only, so there is no currency switch
 const PICON = {
   cal: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
   crown: '<svg class="i" viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>',
