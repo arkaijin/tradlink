@@ -47,7 +47,7 @@
   };
   window.payResume = function (id) {
     const r = PAYS.find(p => p.id === id); if (!r) return;
-    PAY_CUR = r.currency || "USD"; if (!payList().length) { alert("Payments are not open yet."); return; }
+    PAY_CUR = r.currency || "PGK"; if (!payList().length) { alert("Payments are not open yet."); return; }
     details(r);
   };
   window.payCancel = async function (id) {
