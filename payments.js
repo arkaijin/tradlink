@@ -38,6 +38,7 @@
   }
 
   window.payRequest = async function (id) {
+    if (typeof PREMIUM_OPEN !== "undefined" && !PREMIUM_OPEN) return;
     try {
       await loadSub();
       let r = PAYS.find(p => p.status === "awaiting" && p.plan === id && p.currency === PAY_CUR);
@@ -100,6 +101,7 @@
     return `<p class="m" style="text-align:center">Pay with <b>${esc(m.name)}</b>. On the next screen you get your payment reference and the account details. Then tell us once you have paid.</p><div class="er" id="px"></div><button class="btn" style="margin-top:12px" onclick="PICK=${+CH.sel};payRequest('${id}')">Continue</button>`;
   }
   window.payOpen = function (id) {
+    if (typeof PREMIUM_OPEN !== "undefined" && !PREMIUM_OPEN) return;
     const list = payList();
     if (!list.length && !CARD_ENABLED) { alert("Payments are not open yet. Please contact us and we will help you."); return; }
     if (CH.sel === null || (CH.sel === "card" && !CARD_ENABLED) || (CH.sel !== "card" && !list[+CH.sel])) CH.sel = CARD_ENABLED ? "card" : "0";
