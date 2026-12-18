@@ -49,6 +49,12 @@ const PICON = {
 })();
 
 let SUB = null, PAYS = [];
+let PREMIUM_OPEN = false;   // false = Premium is "coming soon" and every listing stays visible (see 14-premium-pause.sql)
+async function loadPremiumFlag() {
+  try { const r = await SB.from("app_settings").select("value").eq("key", "premium_open").maybeSingle(); PREMIUM_OPEN = !!(r.data && r.data.value === "true"); }
+  catch (e) { PREMIUM_OPEN = false; }
+}
+loadPremiumFlag();
 const dleft = e => Math.max(0, Math.ceil((new Date(e) - Date.now()) / 864e5));
 const fdate = e => new Date(e).toLocaleDateString([], {day: "numeric", month: "short", year: "numeric"});
 function subState() {
@@ -58,6 +64,7 @@ function subState() {
   return {k: SUB ? "expired" : "none"};
 }
 async function loadSub() {
+  await loadPremiumFlag();
   if (!ME_ID || role != "t") { SUB = null; PAYS = []; return; }
   try {
     SUB = await ck(SB.from("subscriptions").select("*").eq("owner_id", ME_ID).maybeSingle());
@@ -85,6 +92,11 @@ window.pmp = function () {
   return `<div class="pmh"><h2>TradeLink Premium</h2><p>More visibility. More opportunities. More value.</p></div>${statusCard()}${curToggle(c => "setPayCur('" + c + "')")}
 ${PLANS.map(p => `<div class="pmc ${p.id == "monthly" ? "pop" : p.id == "yearly" ? "best" : ""}" onclick="payOpen('${p.id}')"><div class="ic">${PICON[p.icon]}</div><div class="tx"><b>${p.name}</b><small>${p.desc}</small></div><div class="pr">${p.badge ? `<span class="bd2">${p.badge}</span>` : ""}<b>${sym(PAY_CUR)}${priceOf(p)}</b><small>/ ${p.per}</small></div><span>\u203a</span></div>`).join("")}
 <div class="pmf"><div>${I("shield")}<span>Stay listed in Search</span></div><div>${I("user")}<span>More connections</span></div><div>${I("filter")}<span>Greater opportunities</span></div><div>${I("star")}<span>Support local business</span></div></div>${pays}`;
+};
+const _pmpOpen = window.pmp;
+window.pmp = function () {
+  if (PREMIUM_OPEN) return _pmpOpen();
+  return `<div style="position:relative"><div aria-hidden="true" inert style="filter:blur(3px);opacity:.45;pointer-events:none;user-select:none">${_pmpOpen()}</div><div style="position:absolute;inset:0;display:grid;place-items:start center;padding-top:60px"><div class="card pad" style="text-align:center;max-width:440px;box-shadow:0 20px 60px #0008"><div style="font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:700">COMING SOON</div><h2 style="margin:6px 0">Premium is coming soon</h2><p class="m">TradeLink is free for tradespeople while we launch. Your listing stays visible in Search. We will tell you before Premium opens, and your 30-day free trial will start on that day.</p></div></div></div>`;
 };
 PANES.pm = window.pmp;
 
@@ -121,7 +133,7 @@ window.payRequest = async function (id) {
 const _dbd = window.dbd;
 window.dbd = function () {
   let b = "";
-  if (role == "t") {
+  if (role == "t" && PREMIUM_OPEN) {
     const s = subState();
     if (s.k == "trial") b = `<div class="card pad" style="margin-bottom:14px;border-left:4px solid var(--blue)">Free trial: <b>${dleft(s.end)} days left</b>. <a class="vf" onclick="pn('pm')">See Premium plans</a></div>`;
     else if (s.k == "expired") b = `<div class="card pad" style="margin-bottom:14px;border-left:4px solid #e5384f">Your listing is hidden from Search. <a class="vf" onclick="pn('pm')">Choose a plan to go live again</a></div>`;
