@@ -1,4 +1,5 @@
-/* chat.js - WhatsApp-style bubbles, live messages and the "typing..." dots */
+/* chat.js - WhatsApp-style bubbles, live messages, "typing..." dots, and a chat box that scrolls
+   properly so the "Type a message" bar is always visible. */
 (function () {
   /* ---------- look ---------- */
   const st = document.createElement("style");
@@ -11,7 +12,17 @@
 .mb .bb.typing span{width:7px;height:7px;border-radius:50%;background:#4d6fb5;animation:tldot 1.2s infinite ease-in-out}
 .mb .bb.typing span:nth-child(2){animation-delay:.2s}
 .mb .bb.typing span:nth-child(3){animation-delay:.4s}
-@keyframes tldot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}`;
+@keyframes tldot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+/* keep the message bar on screen: the message list scrolls inside the chat card (computers and tablets) */
+@media (min-width:761px){
+  .ms{grid-template-rows:minmax(0,1fr)}
+  .mc{min-height:0}
+  .mb{min-height:0}
+}
+/* phones: the whole page scrolls, so give the message list its own height */
+@media (max-width:760px){
+  .mb{max-height:55vh}
+}`;
   document.head.appendChild(st);
 
   /* ---------- typing dots ---------- */
@@ -74,6 +85,8 @@
   onDom(() => {
     if (typeof ME_ID === "undefined" || !ME_ID) { stopAll(); return; }
     subscribeMessages();
+    const mb = document.getElementById("mb");
+    if (mb && !mb.dataset.sc) { mb.dataset.sc = "1"; mb.scrollTop = mb.scrollHeight; }   // open the chat at the newest message
     const mi = document.getElementById("mi");
     if (mi && typeof CVS !== "undefined" && CVS[ci]) {
       typingChannel(CVS[ci].id);
