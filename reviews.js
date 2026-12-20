@@ -29,7 +29,7 @@
     let d = box.querySelector("#rvlist");
     if (!d) { d = document.createElement("div"); d.id = "rvlist"; if (hold) hold.replaceWith(d); else box.appendChild(d); }
     d.innerHTML = cardHTML(list, lid);
-    const sm = document.querySelector("#pf .info .m:last-child");           // the "No reviews yet" line under the name
+    const sm = [...document.querySelectorAll("#pf .info .m")].find(e => /No reviews yet/.test(e.textContent));   // the "No reviews yet" line under the name
     if (sm && /No reviews yet/.test(sm.textContent)) sm.textContent = list.length ? (list.reduce((a, r) => a + r.rating, 0) / list.length).toFixed(1) + " \u2605 (" + list.length + ")" : "No reviews yet";
   }
   window.refreshReviews = function () {
