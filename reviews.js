@@ -29,8 +29,8 @@
     let d = box.querySelector("#rvlist");
     if (!d) { d = document.createElement("div"); d.id = "rvlist"; if (hold) hold.replaceWith(d); else box.appendChild(d); }
     d.innerHTML = cardHTML(list, lid);
-    const sm = [...document.querySelectorAll("#pf .info .m")].find(e => /No reviews yet/.test(e.textContent));   // the "No reviews yet" line under the name
-    if (sm && /No reviews yet/.test(sm.textContent)) sm.textContent = list.length ? (list.reduce((a, r) => a + r.rating, 0) / list.length).toFixed(1) + " \u2605 (" + list.length + ")" : "No reviews yet";
+    const sm = [...document.querySelectorAll("#pf .info .m")].find(e => /No reviews yet|I no gat rivyu/.test(e.textContent));   // the "No reviews yet" line under the name
+    if (sm && /No reviews yet|I no gat rivyu/.test(sm.textContent)) sm.textContent = list.length ? (list.reduce((a, r) => a + r.rating, 0) / list.length).toFixed(1) + " \u2605 (" + list.length + ")" : "No reviews yet";
   }
   window.refreshReviews = function () {
     const d = document.getElementById("rvlist"); if (!d || !CURT || !CURT.lid) return;
@@ -39,7 +39,7 @@
   onDom(() => {
     const prof = document.getElementById("profile"), pf = document.getElementById("pf");
     if (!prof || prof.hidden || !pf || !CURT || !CURT.lid) return;
-    const h = [...pf.querySelectorAll("h3")].find(x => x.textContent.trim() === "Reviews"); if (!h) return;
+    const h = [...pf.querySelectorAll("h3")].find(x => ["Reviews", "Ol rivyu"].includes(x.textContent.trim())); if (!h) return;
     const box = h.parentNode; if (box.dataset.rv === CURT.lid) return;
     box.dataset.rv = CURT.lid;
     fill(box, h.nextElementSibling, CURT.lid);
