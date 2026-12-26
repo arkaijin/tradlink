@@ -124,6 +124,22 @@ body{padding-bottom:64px}}
 .mb .bb small{text-align:right;color:inherit;opacity:.65}
 .bd .v{color:#3b82f6;font-weight:600}.bd .v svg{color:#3b82f6}
 .bd .pv{color:var(--mut);background:#33466b33;border:1px solid #33466b;padding:2px 9px;border-radius:99px}
+  *,*::before,*::after{box-sizing:border-box}
+html{overflow-x:hidden}
+img,video{max-width:100%;height:auto}
+.mid,.mid b,.mid .m{min-width:0;overflow-wrap:anywhere}
+.bar,.res{flex-wrap:wrap;gap:10px}
+@media(max-width:760px){
+.row2{flex-direction:column;align-items:stretch}
+.row2 .rg{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sb{flex-direction:column}
+.sb label,.sb .btn{width:100%}
+.bar{flex-direction:column;align-items:stretch}
+.bar select,.bar .btn{width:100%}
+header .links{flex-wrap:wrap}
+.btn{min-height:44px}
+input,select,textarea{font-size:16px !important}
+}
 </style></head><body>
   </style></head><body>
 <header><div class="wrap nav">
