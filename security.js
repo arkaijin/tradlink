@@ -156,3 +156,10 @@ onDom(() => {   // mark the questions that are now required
     else if (t.nodeValue.includes("Public business phone (optional)")) t.nodeValue = "Business phone (shown on your listing) *";
   });
 });
+/* Don't keep a session that still needs its 6-digit code */
+SB.auth.mfa.getAuthenticatorAssuranceLevel().then(async ({data}) => {
+  if (data && data.nextLevel === "aal2" && data.currentLevel !== "aal2") {
+    await SB.auth.signOut();
+    location.reload();
+  }
+});
