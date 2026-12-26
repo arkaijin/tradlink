@@ -189,11 +189,31 @@
     lang = l === "tpi" ? "tpi" : "en";
     try { localStorage.setItem("tl_lang", lang); } catch (e) {}
     document.documentElement.lang = lang === "tpi" ? "tpi" : "en";
-    walk(document.body); markButtons();
+    walk(document.body); markButtons(); syncSelects();
     if (!quiet && typeof ME_ID !== "undefined" && ME_ID) { try { SB.auth.updateUser({data: {lang}}); } catch (e) {} }
   };
   window.tlMissing = () => [...missing].sort();
   if (lang === "tpi") { document.documentElement.lang = "tpi"; walk(document.body); }
+
+  /* ---------------- the language dropdown in the top bar: only English and Tok Pisin ---------------- */
+  function syncSelects() { document.querySelectorAll("select[data-tlsel]").forEach(s => { s.value = lang; }); }
+  function fixSelects() {
+    document.querySelectorAll("select").forEach(s => {
+      if (s.dataset.tlsel) {
+        if (s.options.length !== 2 || s.options[1].value !== "tpi") { s.innerHTML = '<option value="en">English</option><option value="tpi">Tok Pisin</option>'; s.value = lang; }
+        return;
+      }
+      if (![...s.options].some(o => o.textContent.trim() === "English")) return;
+      const n = s.cloneNode(false);               // a fresh copy, so the old language code no longer controls it
+      n.removeAttribute("onchange"); n.dataset.tlsel = "1";
+      n.innerHTML = '<option value="en">English</option><option value="tpi">Tok Pisin</option>';
+      n.value = lang;
+      n.addEventListener("change", () => tlSetLang(n.value));
+      s.replaceWith(n);
+    });
+  }
+  onDom(fixSelects);
+  fixSelects();
 
   /* ---------------- the choice after signup ---------------- */
   function showChoice() {
