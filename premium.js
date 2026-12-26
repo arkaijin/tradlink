@@ -2,7 +2,8 @@
    Needs: premium.sql already run in Supabase, and this file loaded AFTER the main page script.
    HOW PAYMENT WORKS: the tradesperson picks a plan and gets a payment reference. They pay you
    outside the app (bank transfer or mobile money). You tap Confirm on the Admin page, and
-   their listing stays in Search for the time they paid for. No card data ever touches this site. */
+   their listing is Featured for the time they paid for.
+   Basic listings are always free and stay visible in Search. No card data ever touches this site. */
 
 /* >>> YOU MUST FILL THIS IN <<<  Say exactly how people can pay you. Add one line per method:
    let PAY_METHODS = [
@@ -49,7 +50,7 @@ const PICON = {
 })();
 
 let SUB = null, PAYS = [];
-let PREMIUM_OPEN = false;   // false = Premium is "coming soon" and every listing stays visible (see 14-premium-pause.sql)
+let PREMIUM_OPEN = false;   // false = Premium is "coming soon" and no trials start yet
 async function loadPremiumFlag() {
   try { const r = await SB.from("app_settings").select("value").eq("key", "premium_open").maybeSingle(); PREMIUM_OPEN = !!(r.data && r.data.value === "true"); }
   catch (e) { PREMIUM_OPEN = false; }
@@ -78,9 +79,9 @@ window.loadAll = async function () { await _loadAll(); await loadSub(); };
 function statusCard() {
   const s = subState();
   const msg = {
-    active: ["Premium is active", `Your listing stays in Search until <b>${s.end ? fdate(s.end) : ""}</b> (${s.end ? dleft(s.end) : 0} days left).`, "var(--grn)"],
-    trial: ["Free trial", `You have <b>${s.end ? dleft(s.end) : 0} days</b> left of your free trial (until ${s.end ? fdate(s.end) : ""}). Pick a plan any time to keep your listing live after that.`, "var(--blue)"],
-    expired: ["Your listing is hidden", "Your free trial or plan has ended, so customers can't find you in Search. Choose a plan below to go live again.", "#e5384f"],
+    active: ["Premium is active", `Your listing is Featured until <b>${s.end ? fdate(s.end) : ""}</b> (${s.end ? dleft(s.end) : 0} days left).`, "var(--grn)"],
+    trial: ["Free trial", `You have <b>${s.end ? dleft(s.end) : 0} days</b> left of your free trial (until ${s.end ? fdate(s.end) : ""}). Pick a plan any time to stay Featured after that.`, "var(--blue)"],
+    expired: ["Basic listing", "Your free trial or plan has ended. Customers can still find you in Search. Choose a plan below to be Featured again.", "var(--gold)"],
     none: ["Free trial not started", "Your free 30-day trial starts the day TradeLink approves your listing.", "var(--gold)"]
   }[s.k];
   return `<div class="card pad" style="border-left:4px solid ${msg[2]};margin-bottom:16px"><b>${msg[0]}</b><div class="m" style="margin-top:4px">${msg[1]}</div></div>`;
@@ -91,12 +92,12 @@ window.pmp = function () {
   const pays = PAYS.filter(p => p.status != "cancelled").length ? `<div class="card pad" style="margin-top:6px"><b>My payments</b>${PAYS.filter(p => p.status != "cancelled").map(p => `<div class="bk" style="flex-wrap:wrap"><span><b>${esc(p.reference)}</b> \u2022 ${esc(p.plan)} \u2022 ${money(p.amount, p.currency)}<div class="m">${fdate(p.created_at)}${p.note ? " \u2022 " + esc(p.note) : ""}</div></span><i class="cf" style="font-style:normal">${PST[p.status] || cap(p.status)}</i>${p.status == "awaiting" ? `<a class="vf" onclick="payResume('${p.id}')">Continue</a> <a class="vf" onclick="payCancel('${p.id}')">Cancel</a>` : ""}</div>`).join("")}</div>` : "";
   return `<div class="pmh"><h2>TradeLink Premium</h2><p>More visibility. More opportunities. More value.</p></div>${statusCard()}${curToggle(c => "setPayCur('" + c + "')")}
 ${PLANS.map(p => `<div class="pmc ${p.id == "monthly" ? "pop" : p.id == "yearly" ? "best" : ""}" onclick="payOpen('${p.id}')"><div class="ic">${PICON[p.icon]}</div><div class="tx"><b>${p.name}</b><small>${p.desc}</small></div><div class="pr">${p.badge ? `<span class="bd2">${p.badge}</span>` : ""}<b>${sym(PAY_CUR)}${priceOf(p)}</b><small>/ ${p.per}</small></div><span>\u203a</span></div>`).join("")}
-<div class="pmf"><div>${I("shield")}<span>Stay listed in Search</span></div><div>${I("user")}<span>More connections</span></div><div>${I("filter")}<span>Greater opportunities</span></div><div>${I("star")}<span>Support local business</span></div></div>${pays}`;
+<div class="pmf"><div>${I("shield")}<span>Featured badge and placement</span></div><div>${I("user")}<span>More connections</span></div><div>${I("filter")}<span>Greater opportunities</span></div><div>${I("star")}<span>Support local business</span></div></div>${pays}`;
 };
 const _pmpOpen = window.pmp;
 window.pmp = function () {
   if (PREMIUM_OPEN) return _pmpOpen();
-  return `<div style="position:relative"><div aria-hidden="true" inert style="filter:blur(3px);opacity:.45;pointer-events:none;user-select:none">${_pmpOpen()}</div><div style="position:absolute;inset:0;display:grid;place-items:start center;padding-top:60px"><div class="card pad" style="text-align:center;max-width:440px;box-shadow:0 20px 60px #0008"><div style="font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:700">COMING SOON</div><h2 style="margin:6px 0">Premium is coming soon</h2><p class="m">TradeLink is free for tradespeople while we launch. Your listing stays visible in Search. We will tell you before Premium opens, and your 30-day free trial will start on that day.</p></div></div></div>`;
+  return `<div style="position:relative"><div aria-hidden="true" inert style="filter:blur(3px);opacity:.45;pointer-events:none;user-select:none">${_pmpOpen()}</div><div style="position:absolute;inset:0;display:grid;place-items:start center;padding-top:60px"><div class="card pad" style="text-align:center;max-width:440px;box-shadow:0 20px 60px #0008"><div style="font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:700">COMING SOON</div><h2 style="margin:6px 0">Premium is coming soon</h2><p class="m">TradeLink is free for tradespeople while we launch. Your basic listing stays free. We will tell you before Premium opens, and your 30-day free trial will start on that day.</p></div></div></div>`;
 };
 PANES.pm = window.pmp;
 
@@ -136,7 +137,7 @@ window.dbd = function () {
   if (role == "t" && PREMIUM_OPEN) {
     const s = subState();
     if (s.k == "trial") b = `<div class="card pad" style="margin-bottom:14px;border-left:4px solid var(--blue)">Free trial: <b>${dleft(s.end)} days left</b>. <a class="vf" onclick="pn('pm')">See Premium plans</a></div>`;
-    else if (s.k == "expired") b = `<div class="card pad" style="margin-bottom:14px;border-left:4px solid #e5384f">Your listing is hidden from Search. <a class="vf" onclick="pn('pm')">Choose a plan to go live again</a></div>`;
+    else if (s.k == "expired") b = `<div class="card pad" style="margin-bottom:14px;border-left:4px solid var(--gold)">Your listing is now a basic listing and still shows in Search. <a class="vf" onclick="pn('pm')">Choose a plan to be Featured again</a></div>`;
     else if (s.k == "none") b = `<div class="card pad" style="margin-bottom:14px;border-left:4px solid var(--gold)">Your free 30-day trial starts when TradeLink approves your listing. <a class="vf" onclick="pn('pm')">See Premium plans</a></div>`;
     else if (s.k == "active") b = `<div class="card pad" style="margin-bottom:14px;border-left:4px solid var(--grn)">Premium active until <b>${fdate(s.end)}</b>. <a class="vf" onclick="pn('pm')">Manage</a></div>`;
   }
