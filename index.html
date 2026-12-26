@@ -124,7 +124,7 @@ body{padding-bottom:64px}}
 .mb .bb small{text-align:right;color:inherit;opacity:.65}
 .bd .v{color:#3b82f6;font-weight:600}.bd .v svg{color:#3b82f6}
 .bd .pv{color:var(--mut);background:#33466b33;border:1px solid #33466b;padding:2px 9px;border-radius:99px}
-  *,*::before,*::after{box-sizing:border-box}
+   *,*::before,*::after{box-sizing:border-box}
 html{overflow-x:hidden}
 img,video{max-width:100%;height:auto}
 .mid,.mid b,.mid .m{min-width:0;overflow-wrap:anywhere}
@@ -228,7 +228,8 @@ let a=P.filter(p=>(sel.t=="All Trades"||p.t==sel.t||(sel.t=="Other"&&!T.includes
 if(so[0]=="B"&&window.AI_HIT&&Object.keys(AI_HIT).length)a.sort((x,y)=>(AI_HIT[y.tt&&y.tt.lid]||0)-(AI_HIT[x.tt&&x.tt.lid]||0));if(so[0]=="P")a.sort((x,y)=>x.p-y.p);if(so[0]=="T")a.sort((x,y)=>y.r-x.r);
 const n=(sel.t!="All Trades")+sel.pr.size;document.getElementById("fc").textContent=`Filters (${n})`;
 document.getElementById("res").textContent=`Showing ${a.length} result${a.length==1?"":"s"}`;
-document.getElementById("list").innerHTML=a.length?a.map(p=>`<div class="card row2">${av(p)}<div class="mid"><b>${esc(p.n)}</b><div class="rt">${p.r=="New"?"New":"★ "+p.r} <span>(${p.j} reviews)</span></div><div>${esc(p.t)}</div><div class="m" style="color:var(--mut);font-size:12px">${I("pin").replace('class="i"','class="i" style="width:11px;height:11px"')} ${esc(p.l)}${p.tt&&p.tt.city?", "+esc(p.tt.city):""}</div>${p.real?(p.verified?'<div class="bd"><span class="v">'+I("check")+'Verified</span></div>':'<div class="bd"><span class="pv">Pending verification</span></div>'):p.mine?'<div class="bd"><span>Pending review. Demo listing</span></div>':`<div class="bd"><span class="v">${I("check")}Verified</span><span>${I("search")}Background checked</span><span>${I("shield")}Insurance</span></div>`}</div><div class="rg"><div class="price">${p.p?"From "+"K"+p.p:"Quote"}</div><div><button class="btn" onclick="show(${p.id})">View Profile</button>${hb(p).replace('heart','heart p')}</div></div></div>`).join(""):`<div class="card" style="padding:30px;text-align:center">${P.length?"No tradespeople match. Try clearing a filter.":"No tradespeople have joined yet. Create a profile to be the first."}</div>`}
+a.sort((x,y)=>!!y.featured-!!x.featured);
+document.getElementById("list").innerHTML=a.length?a.map(p=>`<div class="card row2">${av(p)}<div class="mid"><b>${esc(p.n)}</b>${p.featured?' <span style="display:inline-block;background:#f5b301;color:#1a1a1a;border-radius:99px;padding:2px 8px;font-size:10px;font-weight:700">★ Featured</span>':""}<div class="rt">${p.r=="New"?"New":"★ "+p.r} <span>(${p.j} reviews)</span></div><div>${esc(p.t)}</div><div class="m" style="color:var(--mut);font-size:12px">${I("pin").replace('class="i"','class="i" style="width:11px;height:11px"')} ${esc(p.l)}${p.tt&&p.tt.city?", "+esc(p.tt.city):""}</div>${p.real?(p.verified?'<div class="bd"><span class="v">'+I("check")+'Verified</span></div>':'<div class="bd"><span class="pv">Pending verification</span></div>'):p.mine?'<div class="bd"><span>Pending review. Demo listing</span></div>':`<div class="bd"><span class="v">${I("check")}Verified</span><span>${I("search")}Background checked</span><span>${I("shield")}Insurance</span></div>`}</div><div class="rg"><div class="price">${p.p?"From "+"K"+p.p:"Quote"}</div><div><button class="btn" onclick="show(${p.id})">View Profile</button>${hb(p).replace('heart','heart p')}</div></div></div>`).join(""):`<div class="card" style="padding:30px;text-align:center">${P.length?"No tradespeople match. Try clearing a filter.":"No tradespeople have joined yet. Create a profile to be the first."}</div>`}
 const tab={a:0};
 function show(i,t=0){const p=P[i];history.replaceState(0,"","#profile");view("profile");if(p.mine){$("pf").innerHTML='<a class="vf" style="display:block;padding:14px 0" onclick="go(\'browse\')">← Back to results</a>'+pub(PF.t);return}
 const sv=i==1?[["General Plumbing","Repairs, maintenance, installations",140],["Blocked Drains","Cleaning and unblocking",160],["Hot Water Systems","Installation &amp; repairs",180],["Bathroom Renovations","Full service, tiling &amp; fittings",250]]:[[p.t+" Services","Repairs, maintenance, installations",p.p],["Call-out &amp; Inspection","Assessment and quote",p.p+20],["Large Projects","Full service installs",p.p+90]];
@@ -464,7 +465,7 @@ async function loadListings() {
     const t = {cur: l.currency || "USD", name: l.full_name || "", biz: l.business_name || "", photo: l.avatar_url || "", trade: l.main_trade, other: l.other_trade || "", extra: l.extra_trades || [], head: l.headline || "", bio: l.bio || "", exp: l.years_experience == null ? "" : l.years_experience, skills: l.skills || "", qual: l.qualifications || "", lic: l.licences || "", city: l.city || "", area: l.main_area || "", areas: l.areas_served || "", dist: l.travel_km || "", days: l.working_days || [], open: (l.open_time || "").slice(0, 5), close: (l.close_time || "").slice(0, 5), avail: cap(l.availability_status), phone: l.public_phone || "", msgs: l.accepts_messages ? 1 : 0, bk: l.accepts_bookings ? 1 : 0,
       gal: gl.filter(g => g.listing_id == l.id).map(g => g.image_url),
       svc: sv.filter(s => s.listing_id == l.id).map(s => ({n: s.name, d: s.description || "", m: PM2[s.pricing_method], p: s.price == null ? "" : s.price}))};
-    P.push({id: P.length, real: 1, cur: l.currency || "USD", verified: l.verified, owner: l.owner_id, n: l.business_name || l.full_name || "Tradesperson", t: l.main_trade == "Other" && l.other_trade ? l.other_trade : l.main_trade, r: l.avg_rating || "New", j: l.review_count || 0, l: l.main_area || l.city || "", p: +l.from_price || 0, photo: l.avatar_url, c: "#1b2f57", s: "#b87d52", tg: (l.extra_trades || []).slice(0, 2), tt: Object.assign(t, {owner: l.owner_id, lid: l.id, verified: l.verified})});
+    P.push({id: P.length, real: 1, featured: !!l.is_featured, cur: l.currency || "USD", verified: l.verified, owner: l.owner_id, n: l.business_name || l.full_name || "Tradesperson", t: l.main_trade == "Other" && l.other_trade ? l.other_trade : l.main_trade, r: l.avg_rating || "New", j: l.review_count || 0, l: l.main_area || l.city || "", p: +l.from_price || 0, photo: l.avatar_url, c: "#1b2f57", s: "#b87d52", tg: (l.extra_trades || []).slice(0, 2), tt: Object.assign(t, {owner: l.owner_id, lid: l.id, verified: l.verified})});
   });
   await loadFavs();
 }
@@ -832,6 +833,7 @@ const PANES = {bk: window.bkp, rv: window.rvp, sv: window.svp, ms: window.msp, a
 <script src="experience.js"></script>
 <script src="reviews.js"></script>
 <script src="tokpisin.js"></script>
+<script src="signupdone.js"></script>
 <script>
 /* Fixes the missing Home icon (the page's Home section and the icon shared the name "home") */
 (function () {
